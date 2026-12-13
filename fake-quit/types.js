@@ -1,16 +1,32 @@
 // 가짜 퇴사 — 유형 표 원본(페이지·유형 페이지·미리보기 그림·시험이 모두 이 파일을 읽는다).
 // ⚠ 퍼진 링크가 읽는 값: 유형 키(k), COMPANIES·NICKS의 순서. 키는 바꾸지 말고, 목록은 끝에만 더한다.
-const REASONS = [
-  { k:'monday',  t:'월요일',      line:'월요일이 너무 자주 찾아옴' },
-  { k:'overtime',t:'야근',        line:'퇴근 시간이 전설로만 전해짐' },
-  { k:'pay',     t:'월급',        line:'월급이 통장을 스쳐 지나감' },
-  { k:'boss',    t:'상사',        line:'"잠깐만"이 두 시간이 됨' },
-  { k:'meeting', t:'회의',        line:'회의를 위한 회의가 열림' },
-  { k:'commute', t:'출퇴근',      line:'출근길에 하루치 체력을 다 씀' },
-  { k:'meaning', t:'의미 없음',   line:'이 일을 왜 하는지 잊어버림' },
-  { k:'rest',    t:'그냥 쉬고 싶음', line:'그냥, 좀 쉬고 싶음' },
+// 사유는 네 묶음(g). 사유 키는 링크에 실리지 않아 순서를 바꿔도 되지만, 키 이름은 유형과 시험이 쓴다.
+// 근거: plan "사유 넓히기 회의"(직장인 스트레스·퇴사 사유 조사, 사람 > 일 > 돈·대우).
+const GROUPS = [
+  { k:'people', t:'사람 때문에' },
+  { k:'work',   t:'일 때문에' },
+  { k:'money',  t:'돈·대우 때문에' },
+  { k:'me',     t:'나를 위해' },
 ];
-// 유형 12종: 조합 4(우선) + 이유 8. 고른 순서와 무관하게 같은 조합은 같은 유형.
+const REASONS = [
+  { k:'boss',    g:'people', t:'상사',        line:'"잠깐만"이 두 시간이 됨' },
+  { k:'peer',    g:'people', t:'동료',        line:'동료 사이 눈치가 일보다 어려움' },
+  { k:'client',  g:'people', t:'고객·거래처', line:'"네, 고객님"이 입에 붙어 버림' },
+  { k:'after',   g:'people', t:'퇴근 뒤 연락', line:'퇴근 뒤에도 알림이 출근함' },
+  { k:'overtime',g:'work',   t:'야근',        line:'퇴근 시간이 전설로만 전해짐' },
+  { k:'meeting', g:'work',   t:'회의',        line:'회의를 위한 회의가 열림' },
+  { k:'report',  g:'work',   t:'보고서 수정', line:'보고서가 최종_진짜최종이 됨' },
+  { k:'load',    g:'work',   t:'일 몰림',     line:'"이것도 좀"이 끝없이 쌓임' },
+  { k:'pay',     g:'money',  t:'월급',        line:'월급이 통장을 스쳐 지나감' },
+  { k:'review',  g:'money',  t:'평가·승진',   line:'한 만큼 평가받지 못함' },
+  { k:'env',     g:'money',  t:'근무환경',    line:'사무실이 나를 지치게 함' },
+  { k:'monday',  g:'me',     t:'월요일',      line:'월요일이 너무 자주 찾아옴' },
+  { k:'commute', g:'me',     t:'출퇴근',      line:'출근길에 하루치 체력을 다 씀' },
+  { k:'growth',  g:'me',     t:'성장 멈춤',   line:'일 년째 같은 자리에 서 있음' },
+  { k:'meaning', g:'me',     t:'의미 없음',   line:'이 일을 왜 하는지 잊어버림' },
+  { k:'rest',    g:'me',     t:'그냥 쉬고 싶음', line:'그냥, 좀 쉬고 싶음' },
+];
+// 유형 20종: 조합 4(우선) + 이유 16. 고른 순서와 무관하게 같은 조합은 같은 유형.
 // 풀이는 세 줄: scene(내 얘기 같은 장면) · read(위로) · tip(오늘의 처방). 원칙은 plan "유형 풀이".
 const COMBOS = [
   { need:['boss','meeting'],   k:'approval', name:'결재 라인 탈출형',
@@ -63,8 +79,42 @@ const SINGLE = {
     scene:'큰일은 없는데, 그냥 다 내려놓고 싶은 날.',
     read:'이유 없이 쉬고 싶은 마음도 충분한 이유예요.',
     tip:'오늘은 쉼표 하나. 마침표는 아직 아니에요.' },
+  // 2026-12-13 더한 유형(키는 더하기만 한다)
+  peer:    { k:'peer',     name:'눈치 만렙형',
+    scene:'점심 메뉴보다 단톡방 눈치가 더 어려웠던 날.',
+    read:'사람 사이 피로는 일보다 무거워요. 버틴 것만도 대단해요.',
+    tip:'오늘 저녁 대화는 나랑 편한 사람하고만.' },
+  client:  { k:'client',   name:'을의 미소형',
+    scene:'"네, 고객님"을 백 번쯤 말한 날.',
+    read:'웃으며 견딘 건 약해서가 아니라 프로라서예요.',
+    tip:'오늘은 내가 고객. 좋아하는 가게에서 대접받기.' },
+  after:   { k:'offhours', name:'퇴근 후 알림 공포형',
+    scene:'퇴근길에 울린 단톡 알림에 마음이 먼저 출근했죠.',
+    read:'쉬는 시간까지 내준 건 당신이 성실해서예요.',
+    tip:'오늘 밤은 알림 끄기. 내일 일은 내일의 나에게.' },
+  report:  { k:'redline',  name:'빨간 펜 생존형',
+    scene:'"최종_진짜최종_수정3" 파일을 만든 날.',
+    read:'고칠수록 늘어난 건 보고서가 아니라 당신 인내심이에요.',
+    tip:'오늘 내 하루는 수정 없이 그대로 통과.' },
+  load:    { k:'pileup',   name:'일 폭탄 처리반형',
+    scene:'"이것도 좀 부탁해"가 세 번 겹친 오후.',
+    read:'일이 몰리는 건 믿을 만한 사람이라서예요. 다 할 필요는 없어요.',
+    tip:'내일 할 일 하나는 과감히 모레로.' },
+  review:  { k:'evaluate', name:'평가표 밖의 사람형',
+    scene:'한 일보다 평가가 작게 나온 날, 있었죠.',
+    read:'평가표 한 칸이 당신 전부를 담지는 못해요.',
+    tip:'오늘 잘한 일 하나, 내가 직접 A 주기.' },
+  env:     { k:'workplace',name:'사무실 탈출 희망형',
+    scene:'에어컨, 의자, 소음이 조금씩 나를 괴롭힌 날.',
+    read:'몸이 힘든 자리에서 버틴 것도 큰일이에요.',
+    tip:'오늘은 집에서 제일 편한 자리 차지하기.' },
+  growth:  { k:'growth',   name:'레벨 업 대기형',
+    scene:'일 년 전과 똑같은 일을 하고 있다고 느낀 날.',
+    read:'답답한 건 더 자라고 싶은 마음이 있다는 뜻이에요.',
+    tip:'오늘 궁금했던 것 하나만 찾아보기.' },
 };
-const ORDER = ['boss','meeting','overtime','pay','monday','commute','meaning','rest'];
+// 하나짜리 유형을 고르는 순서: 사람 → 일 → 돈·대우 → 나. 옛 사유끼리의 순서는 그대로.
+const ORDER = ['boss','client','peer','after','meeting','report','overtime','load','pay','review','env','monday','commute','growth','meaning','rest'];
 function typeOf(sel){
   for (const c of COMBOS) if (c.need.every(n => sel.includes(n))) return c;
   for (const k of ORDER) if (sel.includes(k)) return SINGLE[k];
@@ -84,5 +134,5 @@ const DAYS = [
 const CARE_WORDS = ['죽고 싶','죽고싶','자살','사라지고 싶','살기 싫','살고 싶지 않','끝내고 싶','유서','뛰어내리'];
 
 const LINK_VERSION = 1;
-const FQ = { REASONS, COMBOS, SINGLE, ORDER, typeOf, ALL_TYPES, COMPANIES, NICKS, DAYS, CARE_WORDS, LINK_VERSION };
+const FQ = { GROUPS, REASONS, COMBOS, SINGLE, ORDER, typeOf, ALL_TYPES, COMPANIES, NICKS, DAYS, CARE_WORDS, LINK_VERSION };
 if (typeof module !== 'undefined') module.exports = FQ; else globalThis.FQ = FQ;

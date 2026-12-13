@@ -49,6 +49,9 @@ p{margin:0 0 12px}
 .promise{font-size:15px;color:var(--muted);margin:4px 0 20px}
 .promise b{color:var(--ink)}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 16px}
+.grp{font-size:13px;font-weight:800;color:var(--muted);margin:14px 0 2px}
+#reasons .grp:first-child{margin-top:4px}
+#reasons .chips{margin:4px 0 4px}
 .chip{min-height:48px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);font:inherit;font-size:16px;cursor:pointer}
 .chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .label{font-size:13px;font-weight:700;color:var(--muted);margin:14px 0 6px;letter-spacing:.02em}
@@ -168,6 +171,27 @@ p{margin:0 0 12px}
 .cert .foot{display:flex;justify-content:space-between;align-items:flex-end;margin-top:10px}
 .cert .void{position:static;transform:rotate(-4deg)}
 .cert .seal-m{width:64px;height:64px;transform:rotate(-12deg);opacity:.92;flex:none}
+[hidden]{display:none!important}
+/* 칭찬장·기록장 */
+.diary{min-height:88px;resize:vertical;line-height:1.5;padding-top:12px}
+.praise{position:relative;background:var(--paper) var(--tex);border:1px solid var(--line);border-radius:6px;box-shadow:var(--shadow);padding:16px 18px 14px;margin:10px 0 6px}
+.praise:after{content:"";position:absolute;inset:6px;border:1px solid var(--line);border-radius:3px;pointer-events:none}
+.p-date{font-size:12px;color:var(--muted)}
+.p-ttl{text-align:center;font-family:var(--serif);font-size:20px;font-weight:800;letter-spacing:.3em;padding-left:.3em;margin:2px 0 8px}
+.p-body{text-align:center;font-size:15px;font-weight:700;margin:0 4px 6px;min-height:1.5em}
+.p-foot{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--muted)}
+.p-seal{width:72px;height:72px;opacity:0;transform:rotate(-12deg);flex:none}
+.praise.stamped .p-seal{opacity:.92;animation:ink .5s ease-out}
+.praise.shake{animation:shake .32s}
+.log{list-style:none;padding:0;margin:8px 0 12px;display:grid;gap:10px}
+.log li{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 14px;position:relative}
+.log .l-d{font-size:12px;color:var(--muted)}
+.log .l-m{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0}
+.log .l-m span{font-size:12px;border-radius:999px;background:var(--bg);padding:2px 8px}
+.log .l-r{font-size:13px;color:var(--muted)}
+.log .l-x{font-size:15px;margin:6px 0 0;overflow-wrap:anywhere;white-space:pre-wrap;padding-right:44px}
+.log .l-s{position:absolute;right:10px;top:10px;width:40px;height:40px;transform:rotate(-12deg);opacity:.9}
+.log-empty{text-align:center;color:var(--muted);font-size:14px;padding:24px 0}
 .survived{font-size:13px;color:var(--muted);text-align:center;margin:10px 0 0}
 
 /* 상담 */
@@ -200,7 +224,7 @@ footer.legal a{color:var(--muted)}
 <section class="screen on" id="s-start" aria-labelledby="h-start">
   <div class="sp" style="flex:.4"></div>
   <h1 id="h-start"><span class="dim">오늘,</span><br>가짜로<br>퇴사해 볼까요?</h1>
-  <p class="promise">사직서는 <b>아무 데도 보내지지 않아요.</b> 가입도 저장도 없어요.</p>
+  <p class="promise">사직서는 <b>아무 데도 보내지지 않아요.</b> 가입도 없어요.</p>
   <div class="stage" aria-hidden="true">
     <svg class="hero" viewBox="0 0 240 220">
       <ellipse cx="120" cy="206" rx="92" ry="6" fill="var(--ink)" opacity=".07"/>
@@ -222,15 +246,18 @@ footer.legal a{color:var(--muted)}
   </div>
   <div class="sp"></div>
   <button class="btn pri" data-go="reason">퇴사하러 가기</button>
+  <button class="link" id="to-log" data-go="log" hidden>나만 보는 기록장</button>
   <footer class="legal">놀이용이에요. 어떤 서류로도 효력이 없어요.<br>
-    입력한 내용은 저장하거나 보내지 않아요. 문의 <a href="mailto:mosbit.app@gmail.com?subject=%EA%B0%80%EC%A7%9C%20%ED%87%B4%EC%82%AC%20%EB%AC%B8%EC%9D%98">mosbit.app@gmail.com</a></footer>
+    입력한 내용은 보내지 않아요. 기록장은 이 기기에만 남아요. 문의 <a href="mailto:mosbit.app@gmail.com?subject=%EA%B0%80%EC%A7%9C%20%ED%87%B4%EC%82%AC%20%EB%AC%B8%EC%9D%98">mosbit.app@gmail.com</a></footer>
 </section>
 
 <!-- 2. 이유 -->
 <section class="screen" id="s-reason" aria-labelledby="h-reason">
   <h2 id="h-reason"><span class="dim">무엇 때문에</span><br>그만두나요?</h2>
   <p class="dim" style="font-size:14px">세 개까지 고를 수 있어요.</p>
-  <div class="chips" id="reasons" role="group" aria-label="퇴사 이유"></div>
+  <div id="reasons"></div>
+  <input class="fld" id="reason-own" maxlength="20" placeholder="목록에 없으면 직접 쓰기 (20자)" aria-label="사유 직접 쓰기" aria-describedby="own-hint">
+  <p class="hint" id="own-hint">직접 쓴 사유는 사직서에만 적혀요. 카드와 링크에는 실리지 않아요.</p>
   <div class="label">회사(가상)</div>
   <div class="co"><span id="co-name"></span><button class="link" id="co-next">다시 뽑기</button></div>
   <p class="hint">진짜 회사 이름은 넣지 않아요.</p>
@@ -288,8 +315,37 @@ footer.legal a{color:var(--muted)}
   <div class="cert" id="cert"></div>
   <div class="row2"><button class="btn key" id="save">이미지 저장</button><button class="btn key" id="share">링크 공유</button></div>
   <p class="label" style="text-align:center;margin-top:20px">내일은요?</p>
-  <div class="row2"><button class="btn blk" id="stay">그래도 출근</button><button class="btn key" data-go="start" id="again">다시 하기</button></div>
+  <div class="row2"><button class="btn blk" id="stay" data-go="praise">그래도 출근</button><button class="btn key" data-go="start" id="again">다시 하기</button></div>
   <p class="survived" id="survived"></p>
+</section>
+
+<!-- 6-1. 오늘 남기기 + 칭찬 도장 (나만 보는 속, 이 기기에만) -->
+<section class="screen" id="s-praise" aria-labelledby="h-praise">
+  <h2 id="h-praise"><span class="dim">그래도 출근하는 나,</span><br>오늘 하루 남겨 둘까요?</h2>
+  <div class="label" id="l-mood">그때 마음 (여러 개 괜찮아요)</div>
+  <div class="chips" id="moods" role="group" aria-labelledby="l-mood"></div>
+  <textarea class="fld diary" id="diary" maxlength="100" rows="3" placeholder="오늘 무슨 일이 있었나요? (선택, 100자)" aria-label="오늘 있었던 일" aria-describedby="diary-hint"></textarea>
+  <p class="hint" id="diary-hint">나만 봐요. 이 기기에만 저장되고 카드와 링크에는 실리지 않아요. 브라우저 기록을 지우면 함께 지워져요.</p>
+  <div class="praise" id="praise">
+    <div class="p-date" id="p-date"></div>
+    <div class="p-ttl">칭 찬 장</div>
+    <p class="p-body" id="p-body"></p>
+    <div class="p-foot"><span id="p-count"></span><span class="p-seal" aria-hidden="true"></span></div>
+  </div>
+  <div class="sp"></div>
+  <button class="btn pri" id="praise-btn">칭찬 도장 쾅</button>
+  <div class="row2" id="praise-after" hidden><button class="btn key" data-go="log">기록장 보기</button><button class="btn key" data-go="start">처음으로</button></div>
+</section>
+
+<!-- 6-2. 나만 보는 기록장 -->
+<section class="screen" id="s-log" aria-labelledby="h-log">
+  <h2 id="h-log"><span class="dim">나만 보는</span><br>버틴 날 기록장</h2>
+  <p class="dim" id="log-sum" style="font-size:14px"></p>
+  <ol class="log" id="log-list"></ol>
+  <div class="sp"></div>
+  <button class="btn key" data-go="start">처음으로</button>
+  <button class="link" id="log-clear">기록 모두 지우기</button>
+  <p class="hint" style="text-align:center">이 기기 브라우저에만 있어요. 브라우저 기록을 지우면 함께 지워져요.</p>
 </section>
 
 <!-- 7. 받은 카드 -->
@@ -324,21 +380,28 @@ footer.legal a{color:var(--muted)}
 
 <script src="types.js"></script>
 <script>
-// REASONS·typeOf·ALL_TYPES·COMPANIES·NICKS·DAYS·CARE_WORDS·LINK_VERSION 은 types.js가 전역으로 둔다.
+// GROUPS·REASONS·typeOf·ALL_TYPES·COMPANIES·NICKS·DAYS·CARE_WORDS·LINK_VERSION 은 types.js가 전역으로 둔다.
 
 // 저장을 막은 브라우저(비공개 창 등)에서도 흐름이 멈추지 않게 한다
 const store = {
   get(){ try { return +(localStorage.getItem('fq.survived') || 0); } catch { return 0; } },
   set(n){ try { localStorage.setItem('fq.survived', n); } catch {} },
+  // 기록장: 이 기기에만. [{d:날짜, r:[사유], o:직접 쓴 사유, m:[마음], x:일기, t:유형 키}], 최근 365개
+  log(){ try { return JSON.parse(localStorage.getItem('fq.log') || '[]'); } catch { return []; } },
+  add(e){ const a = store.log(); a.push(e); try { localStorage.setItem('fq.log', JSON.stringify(a.slice(-365))); return true; } catch { return false; } },
+  clear(){ try { localStorage.removeItem('fq.log'); localStorage.removeItem('fq.survived'); } catch {} },
 };
+const MOODS = ['화남','서운함','지침','허무','억울','불안','그래도 괜찮음'];
 
 // 인주 도장 그림(사직서·증명서 공용)
 const SEAL_SVG = `<svg viewBox="0 0 64 64" aria-hidden="true"><g filter="url(#rough)"><circle cx="32" cy="32" r="28" fill="none" stroke="var(--seal)" stroke-width="4.5"/><circle cx="32" cy="32" r="22" fill="none" stroke="var(--seal)" stroke-width="1.4"/><text x="32" y="38.5" text-anchor="middle" font-size="17" font-weight="900" fill="var(--seal)" letter-spacing="1">퇴사</text></g></svg>`;
 document.querySelector('#seal-btn .seal').innerHTML = SEAL_SVG;
+const PRAISE_SVG = SEAL_SVG.replace('font-size="17"','font-size="15"').replace('>퇴사<','>버텼음<');
+document.querySelector('.p-seal').innerHTML = PRAISE_SVG;
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 // ===== 상태 =====
-const st = { reasons:[], co:0, nick:NICKS[0], extra:'', day:null };
+const st = { reasons:[], own:'', co:0, nick:NICKS[0], extra:'', day:null, moods:[], praised:false, careBack:'scene' };
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function go(id){
@@ -350,18 +413,24 @@ function go(id){
   if (id === 'scene') startScene();
   if (id === 'day') drawDays();
   if (id === 'card') drawCard();
+  if (id === 'praise') drawPraise();
+  if (id === 'log') drawLog();
+  if (id === 'start') $('#to-log').hidden = !store.log().length;
 }
+$('#to-log').hidden = !store.log().length;
 document.addEventListener('click', e => { const g = e.target.closest('[data-go]'); if (g){ if (g.dataset.go === 'start') reset(); go(g.dataset.go); } });
-function reset(){ Object.assign(st, { reasons:[], extra:'', day:null }); $('#extra').value=''; $('#doc').classList.remove('stamped'); history.replaceState(null,'',location.pathname + location.search); }
+function reset(){ Object.assign(st, { reasons:[], own:'', extra:'', day:null, moods:[], praised:false }); $('#extra').value=''; $('#reason-own').value=''; $('#doc').classList.remove('stamped'); history.replaceState(null,'',location.pathname + location.search); }
 function toast(m){ const t=$('#toast'); t.textContent=m; t.classList.add('on'); clearTimeout(toast.h); toast.h=setTimeout(()=>t.classList.remove('on'),2200); }
 
 // 2. 이유
 function drawReason(){
-  $('#reasons').innerHTML = REASONS.map(r => `<button class="chip" data-r="${r.k}" aria-pressed="${st.reasons.includes(r.k)}">${r.t}</button>`).join('');
+  $('#reasons').innerHTML = GROUPS.map(g => `<div class="grp" id="g-${g.k}">${g.t}</div><div class="chips" role="group" aria-labelledby="g-${g.k}">`
+    + REASONS.filter(r => r.g === g.k).map(r => `<button class="chip" data-r="${r.k}" aria-pressed="${st.reasons.includes(r.k)}">${r.t}</button>`).join('') + '</div>').join('');
   $('#nicks').innerHTML = NICKS.map(n => `<button class="chip" data-n="${esc(n)}" aria-pressed="${st.nick===n}">${esc(n)}</button>`).join('');
   $('#co-name').textContent = COMPANIES[st.co];
-  $('#to-letter').disabled = !st.reasons.length;
+  $('#to-letter').disabled = !st.reasons.length && !st.own;
 }
+$('#reason-own').addEventListener('input', e => { st.own = e.target.value.trim(); $('#to-letter').disabled = !st.reasons.length && !st.own; });
 $('#reasons').addEventListener('click', e => {
   const b = e.target.closest('[data-r]'); if (!b) return;
   const k = b.dataset.r, i = st.reasons.indexOf(k);
@@ -379,6 +448,7 @@ $('#to-letter').addEventListener('click', () => go('letter'));
 function today(){ const d=new Date(); return `${d.getFullYear()}년 ${d.getMonth()+1}월 ${d.getDate()}일`; }
 function drawLetter(){
   const lines = st.reasons.map(k => REASONS.find(r => r.k===k).line);
+  if (st.own) lines.push(st.own);
   $('#d-co').textContent = COMPANIES[st.co];
   $('#d-nick').textContent = st.nick;
   $('#d-reason').textContent = '일신상의 사유';
@@ -404,10 +474,10 @@ $('#seal-btn').addEventListener('click', () => {
 $('#submit').addEventListener('click', () => {
   st.extra = $('#extra').value.trim();
   // 위기 낱말이면 상담 안내를 먼저, 그 한 줄은 카드에 넣지 않는다
-  if (CARE_WORDS.some(w => st.extra.includes(w))) { st.extra = ''; go('care'); return; }
+  if (CARE_WORDS.some(w => st.extra.includes(w) || st.own.includes(w))) { st.extra = ''; go('care'); return; }
   go('scene');
 });
-$('#care-go').addEventListener('click', () => go('scene'));
+$('#care-go').addEventListener('click', () => { const b = st.careBack; st.careBack = 'scene'; go(b); });
 
 // 4. 내는 장면 (SVG 다섯 장)
 const SCENES = [
@@ -513,10 +583,58 @@ function drawCard(){
   const n = store.get();
   $('#survived').textContent = n ? `그래도 출근한 날 ${n}일 · 이 기기에만 남아요` : '';
 }
-$('#stay').addEventListener('click', () => {
-  const n = store.get() + 1;
-  store.set(n);
-  drawCard(); toast(`오늘도 버텼어요. ${n}일째`);
+
+// 6-1. 오늘 남기기 + 칭찬 도장
+function fmtDate(d){ return `${d.getFullYear()}. ${d.getMonth()+1}. ${d.getDate()}.`; }
+function drawPraise(){
+  $('#moods').innerHTML = MOODS.map(m => `<button class="chip" data-m="${esc(m)}" aria-pressed="${st.moods.includes(m)}">${esc(m)}</button>`).join('');
+  $('#p-date').textContent = fmtDate(new Date());
+  $('#p-body').textContent = st.praised ? typeOf(st.reasons).read : '오늘도 버틴 나에게';
+  $('#p-count').textContent = st.praised ? `버틴 날 ${store.get()}일째` : '';
+  $('#praise').classList.toggle('stamped', st.praised);
+  $('#praise-btn').hidden = st.praised; $('#praise-after').hidden = !st.praised;
+  $('#diary').disabled = st.praised;
+}
+$('#moods').addEventListener('click', e => {
+  const b = e.target.closest('[data-m]'); if (!b || st.praised) return;
+  const m = b.dataset.m, i = st.moods.indexOf(m);
+  if (i >= 0) st.moods.splice(i,1); else st.moods.push(m);
+  b.setAttribute('aria-pressed', i < 0);
+});
+$('#praise-btn').addEventListener('click', () => {
+  const x = $('#diary').value.trim();
+  // 위기 낱말이면 상담 안내를 먼저, 그 글은 저장하지 않는다
+  if (CARE_WORDS.some(w => x.includes(w))) { $('#diary').value = ''; st.careBack = 'praise'; go('care'); return; }
+  const n = store.get() + 1; store.set(n);
+  const ok = store.add({ d:new Date().toISOString(), r:[...st.reasons], o:st.own, m:[...st.moods], x, t:typeOf(st.reasons).k });
+  st.praised = true; drawPraise();
+  const p = $('#praise'); p.classList.remove('stamped','shake'); void p.offsetWidth; p.classList.add('stamped'); if (!reduce) p.classList.add('shake');
+  if (navigator.vibrate) navigator.vibrate([18, 30, 40]);
+  toast(ok ? `오늘도 버텼어요. ${n}일째` : '이 브라우저는 저장을 막아 두었어요. 오늘 칭찬만 받아 가세요');
+});
+
+// 6-2. 나만 보는 기록장
+function drawLog(){
+  const a = store.log().slice().reverse();
+  if (!a.length){ $('#log-sum').textContent = ''; $('#log-list').innerHTML = '<li class="log-empty">아직 기록이 없어요. 가짜 퇴사 뒤 [그래도 출근]을 누르면 여기에 남아요.</li>'; $('#log-clear').hidden = true; return; }
+  $('#log-clear').hidden = false;
+  const now = new Date(), ym = `${now.getFullYear()}-${now.getMonth()}`;
+  const month = a.filter(e => { const d = new Date(e.d); return `${d.getFullYear()}-${d.getMonth()}` === ym; });
+  const cnt = {}; month.forEach(e => e.r.forEach(k => cnt[k] = (cnt[k]||0) + 1));
+  const top = Object.entries(cnt).sort((x,y) => y[1]-x[1])[0];
+  const topT = top && REASONS.find(r => r.k === top[0]);
+  $('#log-sum').textContent = `이번 달 ${month.length}번 버텼어요` + (topT ? ` · 자주 나온 사유: ${topT.t}` : '') + ` · 모두 ${a.length}번`;
+  $('#log-list').innerHTML = a.map(e => {
+    const d = new Date(e.d);
+    const rs = e.r.map(k => (REASONS.find(r => r.k === k) || {}).t).filter(Boolean).concat(e.o ? [e.o] : []);
+    return `<li><div class="l-d">${fmtDate(d)}</div>${e.m.length ? `<div class="l-m">${e.m.map(m => `<span>${esc(m)}</span>`).join('')}</div>` : ''}`
+      + (rs.length ? `<div class="l-r">${esc(rs.join(' · '))}</div>` : '') + (e.x ? `<p class="l-x">${esc(e.x)}</p>` : '')
+      + `<span class="l-s" aria-label="칭찬 도장">${PRAISE_SVG}</span></li>`;
+  }).join('');
+}
+$('#log-clear').addEventListener('click', () => {
+  if (!confirm('기록장을 모두 지울까요? 되돌릴 수 없어요.')) return;
+  store.clear(); drawLog(); toast('기록을 모두 지웠어요');
 });
 // 공유 링크: 유형 페이지(t/<key>.html, 카카오톡 미리보기용)로 보낸다. 덧붙인 한 줄은 넣지 않는다.
 // ⚠ 형식은 퍼지면 못 바꾼다: #v=1&n=별칭&c=회사 번호 (유형은 파일 이름)
